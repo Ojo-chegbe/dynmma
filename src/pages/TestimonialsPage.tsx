@@ -1,7 +1,10 @@
 import { Star, Quote, MessageCircle, CheckCircle } from 'lucide-react';
+import { useTestimonials } from '../hooks/useWordPress';
+import { testimonialFromWP } from '../utils/wordpressContent';
 
 export default function TestimonialsPage() {
-  const successStories = [
+  const { data: wordpressTestimonials } = useTestimonials();
+  const staticSuccessStories = [
     {
       name: 'Ada',
       business: 'China Importation Student',
@@ -124,7 +127,7 @@ export default function TestimonialsPage() {
     }
   ];
 
-  const serviceTestimonials = [
+  const staticServiceTestimonials = [
     {
       name: 'Mary',
       business: 'Procurement Service Client',
@@ -231,12 +234,15 @@ export default function TestimonialsPage() {
       rating: 5
     }
   ];
+  const mappedTestimonials = wordpressTestimonials?.length ? wordpressTestimonials.map(testimonialFromWP) : null;
+  const successStories = mappedTestimonials?.filter(item => item.business !== 'Service Client') || staticSuccessStories;
+  const serviceTestimonials = mappedTestimonials?.filter(item => item.business === 'Service Client') || staticServiceTestimonials;
 
 
   return (
     <div>
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-green-50 to-yellow-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
             Success <span className="text-green-600">Stories</span>
@@ -267,7 +273,7 @@ export default function TestimonialsPage() {
                     <Quote className="absolute -top-4 -left-4 w-8 h-8 text-green-600" />
                     
                     <div className="flex items-center mb-6">
-                      <div className="flex text-yellow-400 mb-2">
+                      <div className="flex text-green-600 mb-2">
                         {[...Array(story.rating)].map((_, i) => (
                           <Star key={i} size={20} fill="currentColor" />
                         ))}
@@ -331,13 +337,13 @@ export default function TestimonialsPage() {
             {serviceTestimonials.map((testimonial, index) => (
               <div key={index} className="bg-gray-50 p-8 rounded-2xl   transition-all duration-300">
                 <div className="flex items-center mb-6">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-yellow-500 flex items-center justify-center mr-4">
+                  <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center mr-4">
                     <span className="text-white font-bold text-lg">{testimonial.name.charAt(0)}</span>
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-800">{testimonial.name}</h4>
                     <p className="text-sm text-green-600 font-medium">{testimonial.course}</p>
-                    <div className="flex text-yellow-400">
+                    <div className="flex text-green-600">
                       {[...Array(testimonial.rating)].map((_, i) => (
                         <Star key={i} size={16} fill="currentColor" />
                       ))}
@@ -361,7 +367,7 @@ export default function TestimonialsPage() {
 
 
       {/* Join Success Stories CTA */}
-      <section className="py-20 bg-gradient-to-r from-green-600 to-green-800 text-white">
+      <section className="py-20 bg-gradient-to-r bg-gray-900 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             Your Success Story Starts Here
@@ -372,15 +378,15 @@ export default function TestimonialsPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
             <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-400 mb-2">2,500+</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">2,500+</div>
               <p>Students Trained</p>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-400 mb-2">₦2.5B+</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">₦2.5B+</div>
               <p>Revenue Generated</p>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-400 mb-2">95%</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">95%</div>
               <p>Success Rate</p>
             </div>
           </div>
@@ -388,7 +394,7 @@ export default function TestimonialsPage() {
             href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'm%20inspired%20by%20your%20success%20stories%20and%20want%20to%20start%20my%20own%20import%20business!"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-yellow-500 text-gray-900 px-12 py-6 rounded-lg text-2xl font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+            className="bg-green-600 text-white px-12 py-6 rounded-lg text-2xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
           >
             <MessageCircle size={28} />
             Start Your Success Story

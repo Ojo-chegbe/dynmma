@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { MessageCircle, Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
+import { usePage, useSiteSettings } from '../hooks/useWordPress';
+import { wpContent, wpTitle } from '../utils/wordpressContent';
 
 export default function ContactPage() {
+  const { data: wordpressPage } = usePage('contact');
+  const { data: settings } = useSiteSettings();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -15,7 +19,7 @@ export default function ContactPage() {
     // For now, we'll redirect to WhatsApp with the message
     const whatsappMessage = `Hello TheeDymma Brand! I'm ${formData.name}. Subject: ${formData.subject}. Message: ${formData.message}. Please contact me at ${formData.email}.`;
     const encodedMessage = encodeURIComponent(whatsappMessage);
-    window.open(`https://wa.me/2348037318480?text=${encodedMessage}`, '_blank');
+    window.open(`https://wa.me/${settings?.whatsapp || '2348037318480'}?text=${encodedMessage}`, '_blank');
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -28,15 +32,17 @@ export default function ContactPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-green-50 to-yellow-50">
+      <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
-            Get in <span className="text-green-600">Touch</span>
+            {wordpressPage ? wpTitle(wordpressPage) : <>Get in <span className="text-green-600">Touch</span></>}
           </h1>
           <p className="text-2xl text-gray-600 mb-12 leading-relaxed">
-            Ready to start your import business journey? We're here to help you every step of the way. 
-            Reach out to us through any of the channels below.
+            {wordpressPage ? '' : "Ready to start your import business journey? We're here to help you every step of the way. Reach out to us through any of the channels below."}
           </p>
+          {wordpressPage && (
+            <div className="prose prose-lg max-w-none text-left text-gray-700" dangerouslySetInnerHTML={{ __html: wpContent(wordpressPage) }} />
+          )}
         </div>
       </section>
 
@@ -68,7 +74,7 @@ export default function ContactPage() {
                     Get immediate answers to your questions and personalized guidance for your import business.
                   </p>
                   <a
-                    href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'd%20like%20to%20get%20more%20information%20about%20your%20courses%20and%20services."
+                    href={`https://wa.me/${settings?.whatsapp || '2348037318480'}?text=Hello%20TheeDymma%20Brand!%20I'd%20like%20to%20get%20more%20information%20about%20your%20courses%20and%20services.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors inline-flex items-center gap-2"
@@ -93,18 +99,18 @@ export default function ContactPage() {
                     For detailed inquiries, business proposals, or when you prefer written communication.
                   </p>
                   <a
-                    href="mailto:theedymmabrand@gmail.com"
+                    href={`mailto:${settings?.email || 'theedymmabrand@gmail.com'}`}
                     className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors inline-flex items-center gap-2"
                   >
                     <Mail size={20} />
-                    theedymmabrand@gmail.com
+                    {settings?.email || 'theedymmabrand@gmail.com'}
                   </a>
                 </div>
 
                 {/* Phone */}
-                <div className="bg-yellow-50 p-6 rounded-xl hover: transition-all duration-300">
+                <div className="bg-gray-50 p-6 rounded-xl hover: transition-all duration-300">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="bg-yellow-600 p-3 rounded-full">
+                    <div className="bg-green-600 p-3 rounded-full">
                       <Phone className="w-8 h-8 text-white" />
                     </div>
                     <div>
@@ -116,11 +122,11 @@ export default function ContactPage() {
                     Prefer to speak directly? Call us during business hours for immediate assistance.
                   </p>
                   <a
-                    href="tel:+2348037318480"
-                    className="bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-yellow-700 transition-colors inline-flex items-center gap-2"
+                    href={`tel:${(settings?.phone || '+2348037318480').replace(/\s/g, '')}`}
+                    className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-yellow-700 transition-colors inline-flex items-center gap-2"
                   >
                     <Phone size={20} />
-                    +234 803 731 8480
+                    {settings?.phone || '+234 803 731 8480'}
                   </a>
                 </div>
               </div>
@@ -210,7 +216,7 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full bg-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition-all duration-300 flex items-center justify-center gap-2 transform hover:scale-105"
+                    className="w-full bg-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition-all duration-300 flex items-center justify-center gap-2 hover:-translate-y-1 hover:shadow-lg"
                   >
                     <Send size={20} />
                     Send Message via WhatsApp
@@ -236,21 +242,21 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <a
               href="/faq"
-              className="bg-white p-6 rounded-xl   transition-all duration-300 transform hover:scale-105"
+              className="bg-white p-6 rounded-xl   transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <h3 className="text-xl font-bold text-gray-800 mb-3">FAQ</h3>
               <p className="text-gray-600">Common questions and answers</p>
             </a>
             <a
               href="/courses"
-              className="bg-white p-6 rounded-xl   transition-all duration-300 transform hover:scale-105"
+              className="bg-white p-6 rounded-xl   transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <h3 className="text-xl font-bold text-gray-800 mb-3">Courses</h3>
               <p className="text-gray-600">Browse our training programs</p>
             </a>
             <a
               href="/blog"
-              className="bg-white p-6 rounded-xl   transition-all duration-300 transform hover:scale-105"
+              className="bg-white p-6 rounded-xl   transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <h3 className="text-xl font-bold text-gray-800 mb-3">Blog</h3>
               <p className="text-gray-600">Free resources and guides</p>

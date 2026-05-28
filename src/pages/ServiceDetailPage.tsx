@@ -1,9 +1,12 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { MessageCircle, CheckCircle, Clock, DollarSign, Users, ArrowRight, ShoppingCart, Package, CreditCard } from 'lucide-react';
+import { useServiceBySlug } from '../hooks/useWordPress';
+import { field, wpContent, wpImage, wpTitle } from '../utils/wordpressContent';
 
 export default function ServiceDetailPage() {
   const { serviceId } = useParams();
+  const { data: wordpressService, loading: wordpressLoading } = useServiceBySlug(serviceId || '');
 
   const services = {
     'preorder-sourcing': {
@@ -206,7 +209,21 @@ export default function ServiceDetailPage() {
     }
   };
 
-  const service = services[serviceId as keyof typeof services];
+  const service = wordpressService ? {
+    title: wpTitle(wordpressService),
+    subtitle: field(wordpressService, 'subtitle', wpTitle(wordpressService)),
+    description: wpContent(wordpressService),
+    image: wpImage(wordpressService),
+    included: field<string[]>(wordpressService, 'included', field<string[]>(wordpressService, 'features', [])),
+    idealFor: field<string[]>(wordpressService, 'ideal_for', []),
+    process: field<string[]>(wordpressService, 'process', []),
+    pricing: field(wordpressService, 'pricing', ''),
+    whatsappText: encodeURIComponent(field(wordpressService, 'whatsapp_text', `Hello TheeDymma Brand! I'm interested in your ${wpTitle(wordpressService)} service.`)),
+  } : services[serviceId as keyof typeof services];
+
+  if (wordpressLoading && !service) {
+    return <div className="min-h-screen flex items-center justify-center text-gray-700">Loading service...</div>;
+  }
 
   if (!service) {
     return (
@@ -223,7 +240,7 @@ export default function ServiceDetailPage() {
     <div>
       {/* Hero Section */}
       <section 
-        className="py-20 bg-gradient-to-br from-green-600 to-green-800 text-white relative"
+        className="py-20 bg-gradient-to-br bg-gray-900 text-white relative"
         style={{
           backgroundImage: `url("${service.image}")`,
           backgroundSize: 'cover',
@@ -239,7 +256,7 @@ export default function ServiceDetailPage() {
             href={`https://wa.me/2348037318480?text=${service.whatsappText}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-yellow-500 text-gray-900 px-12 py-4 rounded-lg text-xl font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-3"
+            className="bg-green-600 text-white px-12 py-4 rounded-lg text-xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3"
           >
             <MessageCircle size={24} />
             Get Started Now
@@ -277,7 +294,7 @@ export default function ServiceDetailPage() {
               <div className="space-y-4">
                 {service.idealFor.map((item, index) => (
                   <div key={index} className="flex items-start gap-3">
-                    <Users className="w-6 h-6 text-yellow-500 mt-1 flex-shrink-0" />
+                    <Users className="w-6 h-6 text-green-600 mt-1 flex-shrink-0" />
                     <p className="text-gray-700">{item}</p>
                   </div>
                 ))}
@@ -331,7 +348,7 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-yellow-500 to-yellow-600 text-gray-900">
+      <section className="py-20 bg-gray-900 text-gray-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold mb-6">Ready to Get Started?</h2>
           <p className="text-xl mb-12">

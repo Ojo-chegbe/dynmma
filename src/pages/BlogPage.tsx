@@ -1,9 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, User, ArrowRight, Clock, Tag } from 'lucide-react';
+import { useBlogPosts } from '../hooks/useWordPress';
+import { blogCardFromWP } from '../utils/wordpressContent';
 
 export default function BlogPage() {
-  const featuredPost = {
+  const { data: wordpressPosts } = useBlogPosts();
+  const staticFeaturedPost = {
     id: '5-lucrative-niches-mini-importation',
     title: '5 Lucrative Niches to Explore as a Beginner in Mini-Importation',
     excerpt: 'Discover the most profitable niches for beginners in mini-importation. These niches offer high demand, easy marketing, and excellent profit margins for new importers.',
@@ -15,7 +18,7 @@ export default function BlogPage() {
     featured: true
   };
 
-  const blogPosts = [
+  const staticBlogPosts = [
     {
       id: '3-common-myths-mini-importation',
       title: '3 Common Myths About Mini Importation (and the Truth You Should Know)',
@@ -77,6 +80,9 @@ export default function BlogPage() {
       readTime: '10 min read'
     }
   ];
+  const wordpressBlogPosts = wordpressPosts?.length ? wordpressPosts.map(blogCardFromWP) : null;
+  const featuredPost = wordpressBlogPosts?.find(post => post.featured) || wordpressBlogPosts?.[0] || staticFeaturedPost;
+  const blogPosts = wordpressBlogPosts?.filter(post => post.id !== featuredPost.id) || staticBlogPosts;
 
   const categories = [
     'All Posts',
@@ -92,7 +98,7 @@ export default function BlogPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-green-50 to-yellow-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
             Import Business <span className="text-green-600">Insights</span>
@@ -107,11 +113,11 @@ export default function BlogPage() {
       {/* Featured Post */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-r from-green-600 to-green-800 rounded-2xl overflow-hidden ">
+          <div className="bg-gradient-to-r bg-gray-900 rounded-2xl overflow-hidden ">
             <div className="grid grid-cols-1 lg:grid-cols-2">
               <div className="p-12 text-white">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="bg-yellow-500 text-gray-900 px-3 py-1 rounded-full text-sm font-semibold">
+                  <span className="bg-green-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
                     Featured
                   </span>
                   <span className="text-green-200">{featuredPost.category}</span>
@@ -138,7 +144,7 @@ export default function BlogPage() {
                 </div>
                 <Link
                   to={`/blog/${featuredPost.id}`}
-                  className="bg-yellow-500 text-gray-900 px-8 py-4 rounded-lg font-semibold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-2 transform hover:scale-105"
+                  className="bg-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-2 hover:-translate-y-1 hover:shadow-lg"
                 >
                   Read Full Article
                   <ArrowRight size={20} />
@@ -164,7 +170,7 @@ export default function BlogPage() {
             {categories.map((category) => (
               <button
                 key={category}
-                className="px-6 py-3 bg-white rounded-full font-semibold text-gray-700 hover:bg-green-600 hover:text-white transition-all duration-300  hover: transform hover:scale-105"
+                className="px-6 py-3 bg-white rounded-full font-semibold text-gray-700 hover:bg-green-600 hover:text-white transition-all duration-300  hover: hover:-translate-y-1 hover:shadow-lg"
               >
                 {category}
               </button>
@@ -185,7 +191,7 @@ export default function BlogPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {blogPosts.map((post) => (
-              <article key={post.id} className="bg-white rounded-2xl   transition-all duration-300 transform hover:scale-105 overflow-hidden">
+              <article key={post.id} className="bg-white rounded-2xl   transition-all duration-300 hover:-translate-y-1 hover:shadow-lg overflow-hidden">
                 <div className="relative">
                   <img 
                     src={post.image} 
@@ -238,7 +244,7 @@ export default function BlogPage() {
           </div>
 
           <div className="text-center mt-12">
-            <button className="bg-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition-all duration-300 transform hover:scale-105">
+            <button className="bg-green-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
               Load More Articles
             </button>
           </div>
@@ -246,7 +252,7 @@ export default function BlogPage() {
       </section>
 
       {/* Newsletter Signup */}
-      <section className="py-20 bg-gradient-to-r from-yellow-500 to-yellow-600">
+      <section className="py-20 bg-gray-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold text-gray-900 mb-6">
             Stay Updated with Import Insights
@@ -259,7 +265,7 @@ export default function BlogPage() {
             href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'd%20like%20to%20subscribe%20to%20your%20weekly%20import%20insights."
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-gray-900 text-white px-12 py-6 rounded-lg text-xl font-bold hover:bg-gray-800 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+            className="bg-gray-900 text-white px-12 py-6 rounded-lg text-xl font-bold hover:bg-gray-800 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
           >
             Subscribe via WhatsApp
             <ArrowRight size={24} />

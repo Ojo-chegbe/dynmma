@@ -891,7 +891,7 @@ export default function CourseDetailPage() {
     <div>
       {/* Hero Section */}
       <section 
-        className="py-20 bg-gradient-to-br from-green-600 to-green-800 text-white relative"
+        className="py-20 bg-gradient-to-br bg-gray-900 text-white relative"
         style={{
           backgroundImage: `url("${course.image}")`,
           backgroundSize: 'cover',
@@ -904,7 +904,7 @@ export default function CourseDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <h1 className="text-5xl md:text-6xl font-bold mb-4">{course.title}</h1>
-              <p className="text-2xl mb-8 text-yellow-300">{course.subtitle}</p>
+              <p className="text-2xl mb-8 text-green-600">{course.subtitle}</p>
               
               <div className="flex items-center gap-6 mb-8">
                 <div className="flex items-center gap-2">
@@ -916,13 +916,13 @@ export default function CourseDetailPage() {
                   <span>{course.students} students</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Star size={20} className="text-yellow-400" fill="currentColor" />
+                  <Star size={20} className="text-green-600" fill="currentColor" />
                   <span>{course.rating} ({course.reviews} reviews)</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 mb-8">
-                <span className="text-4xl font-bold text-yellow-400">{course.price}</span>
+                <span className="text-4xl font-bold text-green-600">{course.price}</span>
                 <span className="text-2xl text-gray-300 line-through">{course.originalPrice}</span>
                 <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
                   Save {Math.round(((parseInt(course.originalPrice.replace('₦', '').replace(',', '')) - parseInt(course.price.replace('₦', '').replace(',', ''))) / parseInt(course.originalPrice.replace('₦', '').replace(',', ''))) * 100)}%
@@ -933,7 +933,7 @@ export default function CourseDetailPage() {
                 href={`https://wa.me/2348037318480?text=${course.whatsappText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-yellow-500 text-gray-900 px-12 py-4 rounded-lg text-xl font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+                className="bg-green-600 text-white px-12 py-4 rounded-lg text-xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
               >
                 <MessageCircle size={24} />
                 Enroll Now via WhatsApp
@@ -944,19 +944,19 @@ export default function CourseDetailPage() {
               <h3 className="text-2xl font-bold mb-6">Course Includes:</h3>
               <ul className="space-y-3">
                 <li className="flex items-center gap-3">
-                  <PlayCircle size={20} className="text-yellow-400" />
+                  <PlayCircle size={20} className="text-green-600" />
                   <span>{course.modules.reduce((total, module) => total + parseFloat(module.duration), 0)} hours of video content</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Download size={20} className="text-yellow-400" />
+                  <Download size={20} className="text-green-600" />
                   <span>Downloadable resources and templates</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Users size={20} className="text-yellow-400" />
+                  <Users size={20} className="text-green-600" />
                   <span>Private community access</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Award size={20} className="text-yellow-400" />
+                  <Award size={20} className="text-green-600" />
                   <span>Certificate of completion</span>
                 </li>
               </ul>
@@ -994,7 +994,7 @@ export default function CourseDetailPage() {
                 />
                 <div>
                   <h4 className="text-xl font-bold text-gray-800">{course.instructor.name}</h4>
-                  <div className="flex items-center gap-1 text-yellow-500">
+                  <div className="flex items-center gap-1 text-green-600">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={16} fill="currentColor" />
                     ))}
@@ -1075,7 +1075,7 @@ export default function CourseDetailPage() {
                   </div>
                   <div>
                     <h4 className="text-xl font-bold text-gray-800">{testimonial.name}</h4>
-                    <div className="flex items-center gap-1 text-yellow-500">
+                    <div className="flex items-center gap-1 text-green-600">
                       {[...Array(testimonial.rating)].map((_, i) => (
                         <Star key={i} size={16} fill="currentColor" />
                       ))}
@@ -1090,7 +1090,7 @@ export default function CourseDetailPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 bg-gradient-to-r from-green-600 to-green-800 text-white">
+      <section className="py-20 bg-gradient-to-r bg-gray-900 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             Ready to Transform Your Future?
@@ -1103,7 +1103,7 @@ export default function CourseDetailPage() {
           <div className="bg-white bg-opacity-10 backdrop-blur-sm p-8 rounded-2xl mb-8 inline-block">
             <div className="flex items-center justify-center gap-8 mb-6">
               <div className="text-center">
-                <div className="text-3xl font-bold text-yellow-400">{course.price}</div>
+                <div className="text-3xl font-bold text-green-600">{course.price}</div>
                 <div className="text-gray-300 line-through">{course.originalPrice}</div>
               </div>
               <div className="text-2xl font-bold">Limited Time Offer</div>
@@ -1113,7 +1113,7 @@ export default function CourseDetailPage() {
               href={`https://wa.me/2348037318480?text=${course.whatsappText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-yellow-500 text-gray-900 px-12 py-6 rounded-lg text-2xl font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+              className="bg-green-600 text-white px-12 py-6 rounded-lg text-2xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
             >
               <MessageCircle size={28} />
               Enroll Now via WhatsApp

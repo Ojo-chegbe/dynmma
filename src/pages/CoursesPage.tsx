@@ -1,9 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, BarChart, Star, Users } from 'lucide-react';
+import { useCourses } from '../hooks/useWordPress';
+import { courseCardFromWP } from '../utils/wordpressContent';
 
 export default function CoursesPage() {
-  const courses = [
+  const { data: wordpressCourses } = useCourses();
+  const staticCourses = [
     {
       id: 'china-importation',
       title: 'China Importation Masterclass',
@@ -186,11 +189,12 @@ export default function CoursesPage() {
       ]
     }
   ];
+  const courses = wordpressCourses?.length ? wordpressCourses.map(courseCardFromWP) : staticCourses;
 
   return (
     <div>
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-green-50 to-yellow-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
             Master Importation with <span className="text-green-600">Expert-Led Courses</span>
@@ -206,7 +210,7 @@ export default function CoursesPage() {
               <p className="text-gray-600">Students Trained</p>
             </div>
             <div className="bg-white p-6 rounded-xl ">
-              <Star className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+              <Star className="w-12 h-12 text-green-600 mx-auto mb-4" />
               <div className="text-3xl font-bold text-gray-800 mb-2">4.8/5</div>
               <p className="text-gray-600">Average Rating</p>
             </div>
@@ -231,7 +235,7 @@ export default function CoursesPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {courses.map((course) => (
-              <div key={course.id} className="bg-white rounded-2xl   transition-all duration-300 transform hover:scale-105 overflow-hidden group">
+              <div key={course.id} className="bg-white rounded-2xl border border-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden group">
                 <div className="relative">
                   <img src={course.image} alt={course.title} className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300" />
                   <div className="absolute top-4 right-4 bg-green-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
@@ -254,7 +258,7 @@ export default function CoursesPage() {
                       <span>{course.students}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Star size={16} className="text-yellow-500" fill="currentColor" />
+                      <Star size={16} className="text-green-600" fill="currentColor" />
                       <span>{course.rating}</span>
                     </div>
                   </div>
@@ -263,7 +267,7 @@ export default function CoursesPage() {
                     <div className="text-2xl font-bold text-green-600 mb-4">{course.price}</div>
                     <Link
                       to={`/courses/${course.id}`}
-                      className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-all duration-200 flex items-center justify-center gap-2 w-full group-hover:bg-yellow-500 group-hover:text-gray-900"
+                      className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-all duration-200 flex items-center justify-center gap-2 w-full hover:-translate-y-0.5 hover:shadow-md"
                     >
                       View Course Details
                       <ArrowRight size={16} />
@@ -296,7 +300,7 @@ export default function CoursesPage() {
             </div>
             
             <div className="text-center">
-              <div className="bg-yellow-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="bg-gray-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="w-8 h-8 text-white" />
               </div>
               <h3 className="text-xl font-bold text-gray-800 mb-3">Expert Instructors</h3>
@@ -312,7 +316,7 @@ export default function CoursesPage() {
             </div>
             
             <div className="text-center">
-              <div className="bg-yellow-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="bg-gray-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                 <BarChart className="w-8 h-8 text-white" />
               </div>
               <h3 className="text-xl font-bold text-gray-800 mb-3">Ongoing Support</h3>
@@ -323,7 +327,7 @@ export default function CoursesPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-green-600 to-green-800 text-white">
+      <section className="py-20 bg-gray-900 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             Ready to Start Your Import Business?
@@ -335,7 +339,7 @@ export default function CoursesPage() {
             href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'm%20interested%20in%20enrolling%20in%20your%20courses."
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-yellow-500 text-gray-900 px-12 py-6 rounded-lg text-xl font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+            className="bg-green-600 text-white px-12 py-6 rounded-lg text-xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
           >
             <Users size={24} />
             Enroll Now via WhatsApp

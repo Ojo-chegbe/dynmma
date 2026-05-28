@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { wordpressAPI, Course, Service, Testimonial, FAQ, WordPressPost, Page } from '../services/wordpressApi';
+import { wordpressAPI, Course, Service, Testimonial, FAQ, WordPressPost, Page, SiteSettings } from '../services/wordpressApi';
 
 interface UseWordPressState<T> {
   data: T | null;
@@ -88,6 +88,32 @@ export function useCourse(id: string | number): UseWordPressReturn<Course> {
   return { ...state, refetch: fetchCourse };
 }
 
+export function useCourseBySlug(slug: string): UseWordPressReturn<Course> {
+  const [state, setState] = useState<UseWordPressState<Course>>({
+    data: null,
+    loading: true,
+    error: null,
+  });
+
+  const fetchCourse = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      const course = await wordpressAPI.getCourseBySlug(slug);
+      setState({ data: course || null, loading: false, error: null });
+    } catch (error) {
+      setState({ data: null, loading: false, error: error instanceof Error ? error.message : 'Failed to fetch course' });
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    if (slug) {
+      fetchCourse();
+    }
+  }, [slug, fetchCourse]);
+
+  return { ...state, refetch: fetchCourse };
+}
+
 // Hook for fetching services
 export function useServices(): UseWordPressReturn<Service[]> {
   const [state, setState] = useState<UseWordPressState<Service[]>>({
@@ -136,6 +162,32 @@ export function useService(id: string | number): UseWordPressReturn<Service> {
       fetchService();
     }
   }, [id, fetchService]);
+
+  return { ...state, refetch: fetchService };
+}
+
+export function useServiceBySlug(slug: string): UseWordPressReturn<Service> {
+  const [state, setState] = useState<UseWordPressState<Service>>({
+    data: null,
+    loading: true,
+    error: null,
+  });
+
+  const fetchService = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      const service = await wordpressAPI.getServiceBySlug(slug);
+      setState({ data: service || null, loading: false, error: null });
+    } catch (error) {
+      setState({ data: null, loading: false, error: error instanceof Error ? error.message : 'Failed to fetch service' });
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    if (slug) {
+      fetchService();
+    }
+  }, [slug, fetchService]);
 
   return { ...state, refetch: fetchService };
 }
@@ -267,6 +319,32 @@ export function useBlogPost(id: string | number): UseWordPressReturn<WordPressPo
   return { ...state, refetch: fetchBlogPost };
 }
 
+export function useBlogPostBySlug(slug: string): UseWordPressReturn<WordPressPost> {
+  const [state, setState] = useState<UseWordPressState<WordPressPost>>({
+    data: null,
+    loading: true,
+    error: null,
+  });
+
+  const fetchBlogPost = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      const post = await wordpressAPI.getBlogPostBySlug(slug);
+      setState({ data: post || null, loading: false, error: null });
+    } catch (error) {
+      setState({ data: null, loading: false, error: error instanceof Error ? error.message : 'Failed to fetch blog post' });
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    if (slug) {
+      fetchBlogPost();
+    }
+  }, [slug, fetchBlogPost]);
+
+  return { ...state, refetch: fetchBlogPost };
+}
+
 // Hook for fetching pages
 export function usePage(slug: string): UseWordPressReturn<Page> {
   const [state, setState] = useState<UseWordPressState<Page>>({
@@ -297,6 +375,30 @@ export function usePage(slug: string): UseWordPressReturn<Page> {
 // Hook for fetching homepage
 export function useHomepage(): UseWordPressReturn<Page> {
   return usePage('homepage');
+}
+
+export function useSiteSettings(): UseWordPressReturn<SiteSettings> {
+  const [state, setState] = useState<UseWordPressState<SiteSettings>>({
+    data: null,
+    loading: true,
+    error: null,
+  });
+
+  const fetchSettings = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      const settings = await wordpressAPI.getSiteSettings();
+      setState({ data: settings, loading: false, error: null });
+    } catch (error) {
+      setState({ data: null, loading: false, error: error instanceof Error ? error.message : 'Failed to fetch site settings' });
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
+
+  return { ...state, refetch: fetchSettings };
 }
 
 // Generic hook for any WordPress data

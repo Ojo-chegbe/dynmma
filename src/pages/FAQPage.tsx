@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, MessageCircle, Search, HelpCircle } from 'lucide-react';
+import { useFAQs } from '../hooks/useWordPress';
+import { faqFromWP } from '../utils/wordpressContent';
 
 export default function FAQPage() {
+  const { data: wordpressFAQs } = useFAQs();
   const [activeCategory, setActiveCategory] = useState('General Questions');
   const [openItems, setOpenItems] = useState<number[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -14,7 +17,7 @@ export default function FAQPage() {
     );
   };
 
-  const faqCategories = {
+  const staticFaqCategories = {
     'General Questions': [
       {
         question: 'Do I need a lot of money to start mini importation?',
@@ -126,6 +129,18 @@ export default function FAQPage() {
       }
     ]
   };
+  const wordpressFaqCategories = wordpressFAQs?.reduce((acc, faq) => {
+    const item = faqFromWP(faq);
+    if (!acc[item.category]) {
+      acc[item.category] = [];
+    }
+    acc[item.category].push({ question: item.question, answer: item.answer });
+    return acc;
+  }, {} as Record<string, Array<{ question: string; answer: string }>>);
+  const faqCategories = wordpressFaqCategories && Object.keys(wordpressFaqCategories).length > 0
+    ? wordpressFaqCategories
+    : staticFaqCategories;
+  const activeFaqCategory = faqCategories[activeCategory] ? activeCategory : Object.keys(faqCategories)[0];
 
   const filteredFAQs = Object.entries(faqCategories).reduce((acc, [category, items]) => {
     const filteredItems = items.filter(item => 
@@ -141,7 +156,7 @@ export default function FAQPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-green-50 to-yellow-50">
+      <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <HelpCircle className="w-16 h-16 text-green-600 mx-auto mb-6" />
           <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
@@ -244,11 +259,11 @@ export default function FAQPage() {
               ) : (
                 /* Category View */
                 <div>
-                  <h2 className="text-3xl font-bold text-gray-800 mb-8">{activeCategory}</h2>
+                  <h2 className="text-3xl font-bold text-gray-800 mb-8">{activeFaqCategory}</h2>
                   <div className="space-y-4">
-                    {faqCategories[activeCategory as keyof typeof faqCategories].map((item, index) => {
+                    {faqCategories[activeFaqCategory as keyof typeof faqCategories].map((item, index) => {
                       const categoryStartIndex = Object.entries(faqCategories)
-                        .slice(0, Object.keys(faqCategories).indexOf(activeCategory))
+                        .slice(0, Object.keys(faqCategories).indexOf(activeFaqCategory))
                         .reduce((acc, [, items]) => acc + items.length, 0);
                       const globalIndex = categoryStartIndex + index;
                       
@@ -345,7 +360,7 @@ export default function FAQPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <a
               href="/courses"
-              className="bg-green-50 p-8 rounded-2xl hover: transition-all duration-300 transform hover:scale-105 text-center"
+              className="bg-green-50 p-8 rounded-2xl hover: transition-all duration-300 hover:-translate-y-1 hover:shadow-lg text-center"
             >
               <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <HelpCircle className="w-8 h-8 text-white" />
@@ -356,9 +371,9 @@ export default function FAQPage() {
             
             <a
               href="/services"
-              className="bg-yellow-50 p-8 rounded-2xl hover: transition-all duration-300 transform hover:scale-105 text-center"
+              className="bg-gray-50 p-8 rounded-2xl hover: transition-all duration-300 hover:-translate-y-1 hover:shadow-lg text-center"
             >
-              <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <MessageCircle className="w-8 h-8 text-white" />
               </div>
               <h3 className="text-xl font-bold text-gray-800 mb-3">Our Services</h3>
@@ -367,7 +382,7 @@ export default function FAQPage() {
             
             <a
               href="/blog"
-              className="bg-blue-50 p-8 rounded-2xl hover: transition-all duration-300 transform hover:scale-105 text-center"
+              className="bg-blue-50 p-8 rounded-2xl hover: transition-all duration-300 hover:-translate-y-1 hover:shadow-lg text-center"
             >
               <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Search className="w-8 h-8 text-white" />

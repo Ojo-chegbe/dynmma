@@ -1,8 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Globe, BookOpen, Users, Star, CheckCircle, MessageCircle, Send } from 'lucide-react';
+import { useFeaturedCourses, useFeaturedTestimonials, useSiteSettings } from '../hooks/useWordPress';
+import { courseCardFromWP, testimonialFromWP } from '../utils/wordpressContent';
 
 export default function HomePage() {
-  const featuredCourses = [
+  const { data: wordpressCourses } = useFeaturedCourses();
+  const { data: wordpressTestimonials } = useFeaturedTestimonials();
+  const { data: settings } = useSiteSettings();
+  const homeFields = settings?.pages?.home || {};
+  const staticFeaturedCourses = [
     {
       id: 'china-importation',
       title: 'China Importation Masterclass',
@@ -29,7 +35,7 @@ export default function HomePage() {
     }
   ];
 
-  const testimonials = [
+  const staticTestimonials = [
     {
       name: 'Ada',
       text: 'Before joining TheeDymma Brand\'s class, I thought importation was too complicated. After the training, I successfully ordered my first goods from 1688 and they arrived safely. The step-by-step lessons made everything so clear!',
@@ -49,33 +55,45 @@ export default function HomePage() {
       course: 'Vietnam Hair Student'
     }
   ];
+  const featuredCourses = wordpressCourses?.length ? wordpressCourses.map(courseCardFromWP) : staticFeaturedCourses;
+  const testimonials = wordpressTestimonials?.length
+    ? wordpressTestimonials.map(testimonialFromWP).map(item => ({
+        name: item.name,
+        text: item.testimonial,
+        image: '',
+        course: item.course || item.business,
+      }))
+    : staticTestimonials;
 
   return (
     <div>
       {/* Hero Section */}
-      <section className="min-h-screen bg-gradient-to-br from-green-50 to-yellow-50 relative overflow-hidden">
+      <section className="min-h-screen bg-white relative overflow-hidden">
         {/* Text and Buttons Section */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-800 pt-20 pb-12">
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            Turn Small Imports into a<br />
-            <span className="text-yellow-400">Big Business with Expert</span><br />
-            Guidance
+            {homeFields.hero_title || (
+              <>
+                Turn Small Imports into a<br />
+                <span className="text-gray-900">Big Business with Expert</span><br />
+                Guidance
+              </>
+            )}
           </h1>
           <p className="text-xl md:text-2xl mb-12 max-w-4xl mx-auto leading-relaxed">
-            At TheeDymma Brand, we help you identify and master the most profitable 
-            importation niches. Learn from experts and build your successful import business.
+            {homeFields.hero_subtitle || 'At TheeDymma Brand, we help you identify and master the most profitable importation niches. Learn from experts and build your successful import business.'}
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
             <Link
               to="/courses"
-              className="bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-green-700 transition-all duration-300 flex items-center justify-center gap-2 transform hover:scale-105"
+              className="bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-green-700 transition-all duration-300 flex items-center justify-center gap-2 hover:-translate-y-1 hover:shadow-lg"
             >
               Explore Our Courses
               <ArrowRight size={20} />
             </Link>
             <Link
               to="/services"
-              className="border-2 border-green-600 text-green-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-green-600 hover:text-white transition-all duration-300 flex items-center justify-center gap-2"
+              className="border border-gray-200 text-gray-700 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-50 transition-all duration-300 flex items-center justify-center gap-2"
             >
               View Our Services
               <Globe size={20} />
@@ -97,19 +115,19 @@ export default function HomePage() {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center p-8 rounded-xl  transition-all duration-300 transform hover:scale-105">
+            <div className="text-center p-8 rounded-xl bg-gray-50 border border-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
               <BookOpen className="w-16 h-16 text-green-600 mx-auto mb-6" />
-              <h3 className="text-2xl font-bold text-gray-800 mb-4">Expert-Led Courses</h3>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Expert-Led Courses</h3>
               <p className="text-gray-600">Comprehensive training programs designed by successful entrepreneurs and trade experts.</p>
             </div>
-            <div className="text-center p-8 rounded-xl  transition-all duration-300 transform hover:scale-105">
-              <Users className="w-16 h-16 text-yellow-500 mx-auto mb-6" />
-              <h3 className="text-2xl font-bold text-gray-800 mb-4">Done-For-You Services</h3>
+            <div className="text-center p-8 rounded-xl bg-gray-50 border border-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+              <Users className="w-16 h-16 text-green-600 mx-auto mb-6" />
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Done-For-You Services</h3>
               <p className="text-gray-600">Let our experts handle the complex processes while you focus on growing your business.</p>
             </div>
-            <div className="text-center p-8 rounded-xl  transition-all duration-300 transform hover:scale-105">
+            <div className="text-center p-8 rounded-xl bg-gray-50 border border-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
               <Globe className="w-16 h-16 text-green-600 mx-auto mb-6" />
-              <h3 className="text-2xl font-bold text-gray-800 mb-4">Global Sourcing Network</h3>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Global Sourcing Network</h3>
               <p className="text-gray-600">Access our vetted network of suppliers from China, Turkey, Dubai, and beyond.</p>
             </div>
           </div>
@@ -128,7 +146,7 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredCourses.map((course) => (
-              <div key={course.id} className="bg-white rounded-xl  overflow-hidden  transition-all duration-300 transform hover:scale-105">
+              <div key={course.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <img src={course.image} alt={course.title} className="w-full h-48 object-cover" />
                 <div className="p-6">
                   <h3 className="text-xl font-bold text-gray-800 mb-3">{course.title}</h3>
@@ -151,7 +169,7 @@ export default function HomePage() {
           <div className="text-center mt-12">
             <Link
               to="/courses"
-              className="bg-yellow-500 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-yellow-600 transition-all duration-300 inline-flex items-center gap-2"
+              className="bg-white border border-gray-200 text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-50 transition-all duration-300 inline-flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-sm"
             >
               View All Courses
               <ArrowRight size={20} />
@@ -224,17 +242,17 @@ export default function HomePage() {
               <div key={index} className="bg-white p-8 rounded-xl   transition-all duration-300">
                 <div className="flex items-center mb-6">
                   <div 
-                    className="w-12 h-12 rounded-full bg-yellow-400 flex items-center justify-center mr-4"
+                    className="w-12 h-12 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center mr-4"
                     aria-label={testimonial.name}
                   >
-                    <span className="text-white font-bold">
+                    <span className="font-bold">
                       {testimonial.name.charAt(0)}
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-800">{testimonial.name}</h4>
+                    <h4 className="font-semibold text-gray-900">{testimonial.name}</h4>
                     <p className="text-sm text-green-600 font-medium">{testimonial.course}</p>
-                    <div className="flex text-yellow-400">
+                    <div className="flex text-green-600 mt-1">
                       {[...Array(5)].map((_, i) => (
                         <Star key={i} size={16} fill="currentColor" />
                       ))}
@@ -258,7 +276,7 @@ export default function HomePage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 bg-gradient-to-r from-green-600 to-green-800 text-white">
+      <section className="py-20 bg-gray-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-6xl font-bold mb-6">
             Ready to Build Your Importation Empire?
@@ -283,7 +301,7 @@ export default function HomePage() {
                 href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'm%20ready%20to%20build%20my%20importation%20empire!"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-yellow-500 text-gray-900 px-8 py-4 rounded-lg text-lg font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+                className="bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
               >
                 <MessageCircle size={20} />
                 WhatsApp
@@ -292,7 +310,7 @@ export default function HomePage() {
                 href="https://t.me/theedymmabrandchinapreoeder"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-blue-500 text-white px-8 py-4 rounded-lg text-lg font-bold hover:bg-blue-600 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+                className="bg-white text-gray-900 px-8 py-4 rounded-lg text-lg font-bold hover:bg-gray-100 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
               >
                 <Send size={20} />
                 Telegram Group

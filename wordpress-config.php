@@ -154,7 +154,7 @@ add_action('rest_api_init', 'theedymma_customize_rest_api');
  * Add custom meta fields for courses
  */
 function theedymma_add_course_meta() {
-    add_meta_box('course_details', 'Course Details', 'courses', 'normal', 'high');
+    add_meta_box('course_details', 'Course Details', 'theedymma_course_meta_callback', 'courses', 'normal', 'high');
 }
 add_action('add_meta_boxes', 'theedymma_add_course_meta');
 
@@ -220,6 +220,97 @@ function theedymma_add_course_meta_to_api() {
     ));
 }
 add_action('rest_api_init', 'theedymma_add_course_meta_to_api');
+
+/**
+ * Generic editable JSON fields for React sections.
+ * Add JSON such as:
+ * {
+ *   "tagline": "Master the world's biggest manufacturing hub",
+ *   "features": ["Supplier verification", "Safe payments"],
+ *   "modules": [{"title": "Intro", "duration": "1 hour", "lessons": ["Overview"]}]
+ * }
+ */
+function theedymma_add_content_fields_meta() {
+    foreach (array('post', 'page', 'courses', 'services', 'testimonials', 'faq') as $screen) {
+        add_meta_box('theedymma_content_fields', 'React Website Fields', 'theedymma_content_fields_callback', $screen, 'normal', 'default');
+    }
+}
+add_action('add_meta_boxes', 'theedymma_add_content_fields_meta');
+
+function theedymma_content_fields_callback($post) {
+    wp_nonce_field('theedymma_content_fields', 'theedymma_content_fields_nonce');
+    $fields = get_post_meta($post->ID, '_theedymma_site_fields', true);
+    echo '<p>Optional JSON fields used by the React website for cards, CTAs, lists, prices, categories, and page sections.</p>';
+    echo '<textarea name="theedymma_site_fields" rows="12" style="width:100%;font-family:monospace;">' . esc_textarea($fields) . '</textarea>';
+}
+
+function theedymma_save_content_fields($post_id) {
+    if (!isset($_POST['theedymma_content_fields_nonce']) || !wp_verify_nonce($_POST['theedymma_content_fields_nonce'], 'theedymma_content_fields')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+    if (isset($_POST['theedymma_site_fields'])) {
+        $raw = wp_unslash($_POST['theedymma_site_fields']);
+        json_decode($raw, true);
+        if (json_last_error() === JSON_ERROR_NONE || trim($raw) === '') {
+            update_post_meta($post_id, '_theedymma_site_fields', $raw);
+        }
+    }
+}
+add_action('save_post', 'theedymma_save_content_fields');
+
+function theedymma_add_site_fields_to_api() {
+    register_rest_field(array('post', 'page', 'courses', 'services', 'testimonials', 'faq'), 'site_fields', array(
+        'get_callback' => function($object) {
+            $raw = get_post_meta($object['id'], '_theedymma_site_fields', true);
+            $decoded = json_decode($raw, true);
+            return is_array($decoded) ? $decoded : array();
+        },
+        'schema' => null,
+    ));
+}
+add_action('rest_api_init', 'theedymma_add_site_fields_to_api');
+
+/**
+ * Global site settings for header, footer, contact links, navigation, and page copy.
+ */
+function theedymma_register_settings_page() {
+    add_options_page('TheeDymma Site Settings', 'TheeDymma Site', 'manage_options', 'theedymma-site-settings', 'theedymma_settings_page');
+}
+add_action('admin_menu', 'theedymma_register_settings_page');
+
+function theedymma_settings_page() {
+    if (isset($_POST['theedymma_settings_nonce']) && wp_verify_nonce($_POST['theedymma_settings_nonce'], 'theedymma_settings')) {
+        update_option('theedymma_site_settings', wp_unslash($_POST['theedymma_site_settings']));
+        echo '<div class="updated"><p>Settings saved.</p></div>';
+    }
+    $settings = get_option('theedymma_site_settings', '{}');
+    echo '<div class="wrap"><h1>TheeDymma Site Settings</h1>';
+    echo '<p>JSON used by the React website for brand name, contact links, navigation, footer, and page-level overrides.</p>';
+    echo '<form method="post">';
+    wp_nonce_field('theedymma_settings', 'theedymma_settings_nonce');
+    echo '<textarea name="theedymma_site_settings" rows="22" style="width:100%;font-family:monospace;">' . esc_textarea($settings) . '</textarea>';
+    submit_button('Save Settings');
+    echo '</form></div>';
+}
+
+function theedymma_register_settings_endpoint() {
+    register_rest_route('theedymma/v1', '/site-settings', array(
+        'methods' => 'GET',
+        'callback' => function() {
+            $raw = get_option('theedymma_site_settings', '{}');
+            $decoded = json_decode($raw, true);
+            return is_array($decoded) ? $decoded : array();
+        },
+        'permission_callback' => '__return_true',
+    ));
+}
+add_action('rest_api_init', 'theedymma_register_settings_endpoint');
 
 /**
  * Disable WordPress frontend (optional - for pure headless setup)

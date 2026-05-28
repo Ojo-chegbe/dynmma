@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, MessageCircle } from 'lucide-react';
+import { useSiteSettings } from '../hooks/useWordPress';
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const { data: settings } = useSiteSettings();
 
   const isActive = (path: string) => location.pathname === path;
 
-  const navItems = [
+  const navItems = settings?.nav_items?.length ? settings.nav_items : [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
@@ -25,9 +27,8 @@ export function Header() {
           {/* Logo - Left Side */}
           <div className="flex-shrink-0">
             <Link to="/" className="flex items-center">
-              <div className="text-2xl font-bold text-gray-800">
-                <span className="text-green-600">THEEDYMMA</span>
-                <span className="text-yellow-500"> BRAND</span>
+              <div className="text-2xl font-bold text-gray-900">
+                <span>{settings?.brand_name || 'THEEDYMMA BRAND'}</span>
               </div>
             </Link>
           </div>
@@ -54,10 +55,10 @@ export function Header() {
           {/* CTA Button - Right Side */}
           <div className="hidden lg:flex flex-shrink-0 ml-4">
             <a
-                              href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'm%20ready%20to%20start%20my%20journey!"
+              href={`https://wa.me/${settings?.whatsapp || '2348037318480'}?text=Hello%20TheeDymma%20Brand!%20I'm%20ready%20to%20start%20my%20journey!`}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-all duration-200 flex items-center gap-2 transform hover:scale-105  whitespace-nowrap"
+              className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-all duration-200 flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-lg whitespace-nowrap"
             >
               <MessageCircle size={18} />
               Start Journey
@@ -93,7 +94,7 @@ export function Header() {
               ))}
               <div className="pt-4 border-t border-gray-200">
                 <a
-                  href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'm%20ready%20to%20start%20my%20journey!"
+                  href={`https://wa.me/${settings?.whatsapp || '2348037318480'}?text=Hello%20TheeDymma%20Brand!%20I'm%20ready%20to%20start%20my%20journey!`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-green-600 text-white px-6 py-4 rounded-lg font-semibold hover:bg-green-700 transition-all duration-200 flex items-center gap-3 justify-center w-full "

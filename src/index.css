@@ -3,113 +3,30 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom styles */
 body {
   font-family: 'Montserrat', sans-serif;
   line-height: 1.6;
+  @apply bg-gray-50 text-gray-900;
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Montserrat', sans-serif;
 }
 
-/* Custom color variables */
-:root {
-  --primary-green: #00B050;
-  --primary-yellow: #FFC000;
-  --dark-text: #212529;
-  --body-text: #495057;
-  --background: #F8F9FA;
-}
-
-/* Smooth scrolling */
 html {
   scroll-behavior: smooth;
-}
-
-/* Custom prose styles for blog content */
-.prose {
-  max-width: none;
-}
-
-.prose h2 {
-  @apply text-3xl font-bold text-gray-800 mt-12 mb-6;
-}
-
-.prose h3 {
-  @apply text-2xl font-bold text-gray-800 mt-8 mb-4;
-}
-
-.prose p {
-  @apply text-lg text-gray-700 leading-relaxed mb-6;
-}
-
-.prose ul {
-  @apply list-disc list-inside mb-6 space-y-2;
-}
-
-.prose li {
-  @apply text-gray-700 leading-relaxed;
-}
-
-.prose strong {
-  @apply font-semibold text-gray-800;
-}
-
-/* Line clamp utilities */
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Custom animations */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out;
-}
-
-/* Hover effects */
-.hover-lift {
-  transition: transform 0.3s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-5px);
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  @apply bg-gray-100;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-green);
-  border-radius: 4px;
+  @apply bg-gray-300 rounded;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #008a3e;
+  @apply bg-gray-400;
 }

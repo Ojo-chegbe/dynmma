@@ -1,9 +1,12 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Calendar, User, Clock, Tag, Share2, ArrowLeft, MessageCircle } from 'lucide-react';
+import { useBlogPostBySlug } from '../hooks/useWordPress';
+import { field, wpContent, wpExcerpt, wpImage, wpTitle } from '../utils/wordpressContent';
 
 export default function BlogPostPage() {
   const { postId } = useParams();
+  const { data: wordpressPost, loading: wordpressLoading } = useBlogPostBySlug(postId || '');
 
   // Sample blog post data - in a real app, this would come from an API
   const blogPosts = {
@@ -335,7 +338,22 @@ export default function BlogPostPage() {
     // Add more blog posts here...
   };
 
-  const post = blogPosts[postId as keyof typeof blogPosts];
+  const post = wordpressPost ? {
+    title: wpTitle(wordpressPost),
+    excerpt: wpExcerpt(wordpressPost),
+    content: wpContent(wordpressPost),
+    image: wpImage(wordpressPost),
+    category: field(wordpressPost, 'category', 'Import Tips'),
+    author: field(wordpressPost, 'author_name', 'TheeDymma Brand Team'),
+    date: wordpressPost.date,
+    readTime: field(wordpressPost, 'read_time', '5 min read'),
+    featured: Boolean(field(wordpressPost, 'featured', false)),
+    tags: field<string[]>(wordpressPost, 'tags', []),
+  } : blogPosts[postId as keyof typeof blogPosts];
+
+  if (wordpressLoading && !post) {
+    return <div className="min-h-screen flex items-center justify-center text-gray-700">Loading post...</div>;
+  }
 
   if (!post) {
     return (
@@ -454,7 +472,7 @@ export default function BlogPostPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Tags:</h3>
           <div className="flex flex-wrap gap-3">
-            {post.tags.map((tag) => (
+            {(post.tags || []).map((tag) => (
               <span
                 key={tag}
                 className="bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium   transition-shadow cursor-pointer"
@@ -467,7 +485,7 @@ export default function BlogPostPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-green-600 to-green-800 text-white">
+      <section className="py-16 bg-gradient-to-r bg-gray-900 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Start Your Import Journey?</h2>
           <p className="text-xl mb-8">
@@ -477,7 +495,7 @@ export default function BlogPostPage() {
             href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I%20just%20read%20your%20article%20about%20China%20importation%20and%20I'm%20interested%20in%20learning%20more!"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-yellow-500 text-gray-900 px-8 py-4 rounded-lg text-lg font-bold hover:bg-yellow-400 transition-all duration-300 inline-flex items-center gap-2 transform hover:scale-105"
+            className="bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-2 hover:-translate-y-1 hover:shadow-lg"
           >
             <MessageCircle size={24} />
             Get Expert Guidance
@@ -494,7 +512,7 @@ export default function BlogPostPage() {
               <Link
                 key={relatedPost.id}
                 to={`/blog/${relatedPost.id}`}
-                className="group bg-gray-50 rounded-2xl overflow-hidden hover: transition-all duration-300 transform hover:scale-105"
+                className="group bg-gray-50 rounded-2xl overflow-hidden hover: transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 <img 
                   src={relatedPost.image} 

@@ -35,7 +35,7 @@ export function TestimonialCard({
           <Star
             key={i}
             size={16}
-            className={`${i < rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+            className={`${i < rating ? 'text-green-600 fill-current' : 'text-gray-300'}`}
           />
         ))}
       </div>

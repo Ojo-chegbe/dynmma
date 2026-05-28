@@ -2,6 +2,24 @@
 // This service handles all communication between your React app and WordPress
 
 const WORDPRESS_API_URL = import.meta.env.VITE_WORDPRESS_API_URL || 'https://cms.yourdomain.com/wp-json/wp/v2';
+const WORDPRESS_ROOT_URL = WORDPRESS_API_URL.replace(/\/wp\/v2\/?$/, '');
+
+export type SiteFields = Record<string, any>;
+
+export interface SiteSettings {
+  brand_name?: string;
+  tagline?: string;
+  phone?: string;
+  whatsapp?: string;
+  email?: string;
+  facebook?: string;
+  instagram?: string;
+  telegram?: string;
+  footer_description?: string;
+  copyright?: string;
+  nav_items?: Array<{ name: string; path: string }>;
+  pages?: Record<string, SiteFields>;
+}
 
 export interface WordPressPost {
   id: number;
@@ -21,6 +39,7 @@ export interface WordPressPost {
   featured_media: number;
   featured_image_url?: string;
   excerpt_rendered?: string;
+  site_fields?: SiteFields;
   comment_status: string;
   ping_status: string;
   sticky: boolean;
@@ -85,6 +104,11 @@ class WordPressAPI {
     return this.fetchAPI(`/courses/${id}?_embed`);
   }
 
+  async getCourseBySlug(slug: string): Promise<Course | undefined> {
+    const courses = await this.fetchAPI(`/courses?slug=${encodeURIComponent(slug)}&_embed`);
+    return courses[0];
+  }
+
   // Get featured courses (limit to 3)
   async getFeaturedCourses(): Promise<Course[]> {
     return this.fetchAPI('/courses?per_page=3&_embed');
@@ -98,6 +122,11 @@ class WordPressAPI {
   // Get a single service by ID
   async getService(id: string | number): Promise<Service> {
     return this.fetchAPI(`/services/${id}?_embed`);
+  }
+
+  async getServiceBySlug(slug: string): Promise<Service | undefined> {
+    const services = await this.fetchAPI(`/services?slug=${encodeURIComponent(slug)}&_embed`);
+    return services[0];
   }
 
   // Get all testimonials
@@ -125,6 +154,11 @@ class WordPressAPI {
     return this.fetchAPI(`/posts/${id}?_embed`);
   }
 
+  async getBlogPostBySlug(slug: string): Promise<WordPressPost | undefined> {
+    const posts = await this.fetchAPI(`/posts?slug=${encodeURIComponent(slug)}&_embed`);
+    return posts[0];
+  }
+
   // Get pages (for About, Contact, etc.)
   async getPages(): Promise<Page[]> {
     return this.fetchAPI('/pages?per_page=100&_embed');
@@ -139,6 +173,18 @@ class WordPressAPI {
   // Get homepage content
   async getHomepage(): Promise<Page> {
     return this.getPageBySlug('homepage');
+  }
+
+  async getSiteSettings(): Promise<SiteSettings> {
+    const response = await fetch(`${WORDPRESS_ROOT_URL}/theedymma/v1/site-settings`, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
   }
 
   // Search functionality

@@ -1,18 +1,37 @@
 import React from 'react';
 import { Target, Eye, Award, Users, Globe, MessageCircle, Heart, Shield, TrendingUp, Zap, Handshake } from 'lucide-react';
 import heroImage from '../assets/images/about-hero/Her.jpg';
+import { usePage } from '../hooks/useWordPress';
+import { wpContent, wpImage, wpTitle } from '../utils/wordpressContent';
 
 export default function AboutPage() {
+  const { data: wordpressPage } = usePage('about');
+
+  if (wordpressPage) {
+    return (
+      <div>
+        <section className="py-20 bg-white">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-8">{wpTitle(wordpressPage)}</h1>
+            {wpImage(wordpressPage) && (
+              <img src={wpImage(wordpressPage)} alt={wpTitle(wordpressPage)} className="rounded-2xl shadow-2xl w-full max-h-[520px] object-cover mb-10" />
+            )}
+            <div className="prose prose-xl max-w-none text-gray-700" dangerouslySetInnerHTML={{ __html: wpContent(wordpressPage) }} />
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div>
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-green-50 to-yellow-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
-                Welcome to <span className="text-green-600">TheeDymma</span> 
-                <span className="text-yellow-500"> Brand</span>
+              <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+                Welcome to <span className="text-gray-900">THEEDYMMA BRAND</span>
               </h1>
               <p className="text-2xl text-gray-600 mb-8 leading-relaxed">
                 Where importation meets empowerment
@@ -83,7 +102,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="bg-white p-10 rounded-2xl   transition-all duration-300 border border-gray-100">
-              <Eye className="w-16 h-16 text-yellow-500 mb-6" />
+              <Eye className="w-16 h-16 text-green-600 mb-6" />
               <h3 className="text-3xl font-bold text-gray-800 mb-6">Vision</h3>
               <p className="text-lg text-gray-600 leading-relaxed">
                 To become Africa's most trusted importation brand and coaching hub, raising a new generation of confident importers who can compete and thrive in the global marketplace.
@@ -109,7 +128,7 @@ export default function AboutPage() {
               <p className="text-gray-600">Transparency in every order, every class, and every transaction.</p>
             </div>
             <div className="text-center p-8 rounded-xl hover: transition-all duration-300 bg-white">
-              <TrendingUp className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+              <TrendingUp className="w-12 h-12 text-green-600 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-800 mb-3">2. Affordability</h3>
               <p className="text-gray-600">Providing quality goods and training at fair, reachable costs.</p>
             </div>
@@ -119,7 +138,7 @@ export default function AboutPage() {
               <p className="text-gray-600">Delivering verified products, accurate knowledge, and reliable services.</p>
             </div>
             <div className="text-center p-8 rounded-xl hover: transition-all duration-300 bg-white">
-              <Zap className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+              <Zap className="w-12 h-12 text-green-600 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-800 mb-3">4. Consistency</h3>
               <p className="text-gray-600">Showing up daily, growing steadily, and helping others stay committed.</p>
             </div>
@@ -129,7 +148,7 @@ export default function AboutPage() {
               <p className="text-gray-600">Turning students into skilled importers and customers into business owners.</p>
             </div>
             <div className="text-center p-8 rounded-xl hover: transition-all duration-300 bg-white">
-              <Handshake className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+              <Handshake className="w-12 h-12 text-green-600 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-800 mb-3">6. Community</h3>
               <p className="text-gray-600">Building supportive spaces where hustlers, moms, students, and professionals can learn and grow together.</p>
             </div>
@@ -138,7 +157,7 @@ export default function AboutPage() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-20 bg-gradient-to-r from-green-600 to-green-800 text-white">
+      <section className="py-20 bg-gray-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-6">Our Impact</h2>
@@ -146,19 +165,19 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-5xl font-bold text-yellow-400 mb-2">2000+</div>
+              <div className="text-5xl font-bold text-white mb-2">2000+</div>
               <p className="text-xl">Students Trained</p>
             </div>
             <div>
-              <div className="text-5xl font-bold text-yellow-400 mb-2">₦2.5B+</div>
+              <div className="text-5xl font-bold text-white mb-2">₦2.5B+</div>
               <p className="text-xl">Revenue Generated</p>
             </div>
             <div>
-              <div className="text-5xl font-bold text-yellow-400 mb-2">15+</div>
+              <div className="text-5xl font-bold text-white mb-2">15+</div>
               <p className="text-xl">Countries Sourced From</p>
             </div>
             <div>
-              <div className="text-5xl font-bold text-yellow-400 mb-2">95%</div>
+              <div className="text-5xl font-bold text-white mb-2">95%</div>
               <p className="text-xl">Success Rate</p>
             </div>
           </div>
@@ -178,7 +197,7 @@ export default function AboutPage() {
             href="https://wa.me/2348037318480?text=Hello%20TheeDymma%20Brand!%20I'd%20like%20to%20learn%20more%20about%20your%20programs!"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-green-600 text-white px-12 py-6 rounded-lg text-xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 transform hover:scale-105"
+            className="bg-green-600 text-white px-12 py-6 rounded-lg text-xl font-bold hover:bg-green-700 transition-all duration-300 inline-flex items-center gap-3 hover:-translate-y-1 hover:shadow-lg"
           >
             <MessageCircle size={24} />
             Let's Talk on WhatsApp
